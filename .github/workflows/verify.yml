@@ -1,0 +1,42 @@
+name: verify
+
+# 用无头 Chromium 跑 examples/word-poster.html 里的 #selftest。
+# 失败即 CI 红，不需要额外解析 —— verify_webapp.py 的退出码就是结论。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+
+      - name: Run #selftest
+        run: python3 scripts/verify_webapp.py examples/word-poster.html --browser "$(command -v chromium-browser || command -v chromium)"
+
+      - name: Validate skill frontmatter
+        run: |
+          python3 - <<'PY'
+          import re, sys, pathlib
+          try:
+              import yaml
+          except ImportError:
+              sys.exit("pyyaml missing")
+          text = pathlib.Path("SKILL.md").read_text(encoding="utf-8")
+          assert text.startswith("---"), "frontmatter must start at byte 0"
+          end = re.search(r"\n---\s*\n", text[3:])
+          fm = yaml.safe_load(text[3:end.start() + 3])
+          assert "name" in fm and "description" in fm
+          assert len(fm["description"]) <= 60, f"description {len(fm['description'])} chars > 60"
+          assert fm["description"].endswith("."), "description must end with a period"
+          print("frontmatter OK:", fm["name"])
+          PY

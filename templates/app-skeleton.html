@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模型驱动可编辑网页 · 最小骨架</title>
+<style>
+  /* 骨架只保留骨架：样式够看即可，正式项目照 examples/word-poster.html 抄 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#eef1f6;color:#1e293b}
+  #bar{position:fixed;inset:0 0 auto 0;height:50px;display:flex;gap:8px;align-items:center;padding:0 12px;
+      background:#fff;border-bottom:1px solid #e2e8f0;z-index:9}
+  #bar input{height:32px;padding:0 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px}
+  #bar button{height:32px;padding:0 12px;border:1px solid #4338ca;background:#4338ca;color:#fff;border-radius:8px;cursor:pointer}
+  #view{position:fixed;inset:50px 0 0 0;overflow:auto;padding:20px;display:flex;justify-content:center}
+  .sheet{width:1000px;background:#fffdf7;border-radius:8px;padding:20px;box-shadow:0 8px 30px rgba(15,23,42,.12)}
+  .head{background:linear-gradient(100deg,#1e1b4b,#4338ca);color:#fff;border-radius:12px;padding:16px 20px}
+  .head h1{font-family:Georgia,serif;font-size:44px;outline:none}
+  .head .ipa{font-size:14px;color:#c7d2fe;margin-top:6px;outline:none}
+  .head .gloss{font-size:15px;color:#e0e7ff;margin-top:6px;outline:none}
+  .cols{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+  .col{flex:1 1 0;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:12px}
+  .stitle{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .num{width:22px;height:22px;border-radius:7px;background:#4338ca;color:#fff;font-size:13px;
+      display:flex;align-items:center;justify-content:center}
+  .stitle h2{font-size:15px;outline:none}
+  .row{border:1px solid #e5e7eb;border-left:3px solid #0f766e;border-radius:8px;padding:6px 9px;margin-bottom:6px;background:#fbfdfd}
+  .row .pat{font-family:Georgia,serif;font-weight:700;font-size:14px;color:#0f766e;outline:none}
+  .row .cn{font-size:12px;color:#64748b;margin-top:2px;outline:none}
+  [contenteditable]:focus{outline:2px solid #a5b4fc;border-radius:4px}
+  #log{position:fixed;top:60px;left:12px;z-index:99;margin:0;padding:10px;background:#0b1220;color:#6ee7b7;
+      font:12px/1.5 Consolas,monospace;border-radius:8px;display:none;white-space:pre;max-height:80vh;overflow:auto}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <strong style="font-family:Georgia,serif;color:#1e1b4b">demo</strong>
+  <input id="word" placeholder="输入单词" value="vary">
+  <button id="go">重新渲染</button>
+  <button id="add" style="background:#fff;color:#4338ca">＋ 一条搭配</button>
+  <button id="dump" style="background:#fff;color:#4338ca">看 model</button>
+</div>
+
+<div id="view"><div class="sheet" id="sheet"></div></div>
+<pre id="log"></pre>
+
+<script>
+/* =========================================================================
+   最小骨架：model → render → 编辑写回 → 自检
+   正式项目请照 examples/word-poster.html 补：分栏打包、增删按钮、导出、打印
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+
+/* ---------- 1. 模型（真实项目里由 LLM / 词典 / 模板产出） ---------- */
+function blankModel(word){
+  return {
+    word: word || "",
+    head: { ipaUK:"", ipaUS:"", pos:"", gloss:"" },
+    collocations: { title:"核心搭配", items: [] },
+    meta: { mode:"manual" }
+  };
+}
+
+const DEMO = {
+  word: "vary",
+  head: { ipaUK:"/ˈveəri/", ipaUS:"/ˈveri/", pos:"v. [I or T]", gloss:"变化；不相同；使多样化" },
+  collocations: { title:"核心搭配", items:[
+    { pat:"vary from A to B", cn:"从 A 到 B 不等" },
+    { pat:"vary in + 方面",  cn:"在……方面不同" },
+    { pat:"vary with + 因素", cn:"随……而变化" }
+  ]},
+  meta: { mode:"demo" }
+};
+let model = JSON.parse(JSON.stringify(DEMO));
+
+/* ---------- 2. 渲染（清空重建，永远以 model 为唯一真相） ---------- */
+function render(){
+  const sheet = $("#sheet");
+  sheet.innerHTML = "";
+  const root = document.createElement("div");
+
+  const head = document.createElement("div");
+  head.className = "head";
+  head.innerHTML = `
+    <h1 contenteditable spellcheck="false" data-p="word">${esc(model.word)}</h1>
+    <div class="ipa">
+      <span contenteditable spellcheck="false" data-p="head.ipaUK">${esc(model.head.ipaUK)}</span> ·
+      <span contenteditable spellcheck="false" data-p="head.ipaUS">${esc(model.head.ipaUS)}</span> ·
+      <span contenteditable spellcheck="false" data-p="head.pos">${esc(model.head.pos)}</span>
+    </div>
+    <div class="gloss" contenteditable spellcheck="false" data-p="head.gloss">${esc(model.head.gloss)}</div>`;
+  root.appendChild(head);
+
+  const cols = document.createElement("div");
+  cols.className = "cols";
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const st = document.createElement("div");
+  st.className = "stitle";
+  st.innerHTML = `<div class="num">1</div>
+    <h2 contenteditable spellcheck="false" data-p="collocations.title">${esc(model.collocations.title)}</h2>`;
+  card.appendChild(st);
+
+  model.collocations.items.forEach((it, i)=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.i = i;
+    row.innerHTML = `
+      <div class="pat" contenteditable spellcheck="false" data-p="collocations.items.${i}.pat">${esc(it.pat)}</div>
+      <div class="cn" contenteditable spellcheck="false" data-p="collocations.items.${i}.cn">${esc(it.cn)}</div>`;
+    card.appendChild(row);
+  });
+  // 包一层 .col，卡片宽度才会随列伸缩（正式项目按 packColumns 分多列）
+  const col = document.createElement("div");
+  col.className = "col";
+  col.appendChild(card);
+  cols.appendChild(col);
+  root.appendChild(cols);
+  sheet.appendChild(root);
+}
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ---------- 3. 编辑写回：data-p 是路径，DOM 只是投影 ---------- */
+function setPath(obj, path, val){
+  const ks = path.split(".");
+  let o = obj;
+  for(let i = 0; i < ks.length - 1; i++){
+    const k = ks[i];
+    if(o[k] == null) o[k] = /^\d+$/.test(ks[i+1]) ? [] : {};
+    o = o[k];
+  }
+  o[ks[ks.length - 1]] = val;
+}
+document.addEventListener("input", e=>{
+  const el = e.target;
+  if(!el.isContentEditable || !el.dataset.p) return;
+  setPath(model, el.dataset.p, el.textContent.trim());
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.isContentEditable && e.key === "Enter") e.target.blur();
+});
+
+/* ---------- 4. 交互 ---------- */
+$("#go").onclick = ()=>{ model = blankModel($("#word").value.trim()); render(); };
+$("#add").onclick = ()=>{ model.collocations.items.push({ pat:"新搭配", cn:"中文释义" }); render(); };
+$("#dump").onclick = ()=> alert(JSON.stringify(model, null, 2));
+
+render();   // 先渲染，再自检（自检断言的是 DOM，顺序不能反）
+
+/* ---------- 5. 自检：无头浏览器验证用 ---------- */
+if(location.hash === "#selftest"){
+  const log = $("#log");
+  log.style.display = "block";
+  const t = [];
+  const ck = (n, ok) => t.push((ok ? "PASS " : "FAIL ") + n);
+  window.confirm = () => true;
+
+  ck("渲染出 3 条搭配", document.querySelectorAll("#sheet .row").length === 3);
+  ck("标题为 vary", document.querySelector("#sheet .head h1").textContent === "vary");
+
+  const pat = document.querySelector("#sheet .pat");
+  pat.textContent = "vary across cultures";
+  pat.dispatchEvent(new Event("input", { bubbles: true }));
+  ck("编辑写回 model", model.collocations.items[0].pat === "vary across cultures");
+
+  const before = model.collocations.items.length;
+  $("#add").click();
+  ck("新增条目 +1", model.collocations.items.length === before + 1);
+  ck("新增后 DOM 同步", document.querySelectorAll("#sheet .row").length === before + 1);
+
+  const h = document.querySelector("#sheet .head h1");
+  ck("标题元素在正确位置（未被裁剪）", h.getBoundingClientRect().left > 0 &&
+      h.getBoundingClientRect().width < window.innerWidth);
+
+  log.textContent = "SELFTEST\n" + t.join("\n");
+  document.title = t.every(x => x.startsWith("PASS")) ? "SELFTEST-ALL-PASS" : "SELFTEST-FAIL";
+}
+
+</script>
+</body>
+</html>

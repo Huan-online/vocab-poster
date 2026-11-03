@@ -1,0 +1,107 @@
+{
+  "word": "vary",
+  "head": {
+    "ipaUK": "/ˈveəri/",
+    "ipaUS": "/ˈveri/",
+    "pos": "v. [I or T]",
+    "gloss": "变化；不相同；使多样化",
+    "cefr": "B2",
+    "tags": ["高考高频", "牛津 5000 核心词"],
+    "warn": "⚠️ 别与 very /ˈveri/ 混读（英音区分明显，美音靠语境）"
+  },
+  "forms": {
+    "title": "词形变化 · 拼写规则",
+    "items": [
+      { "w": "vary", "t": "原形" },
+      { "w": "varies", "t": "三单" },
+      { "w": "varied", "t": "过去式" },
+      { "w": "varied", "t": "过去分词" },
+      { "w": "varying", "t": "-ing 形式" }
+    ],
+    "rule": "辅音字母 + y 结尾 → 加 -ed 时 y 变 i（varied）；加 -ing 时保留 y（varying）；名词复数 varieties。"
+  },
+  "family": {
+    "title": "词族图谱",
+    "sub": "同根 vari- 一家亲",
+    "items": [
+      { "form": "varied", "pos": "adj.", "cn": "多种多样的；有变化的", "en": "a varied diet / a rich and varied career", "flag": "" },
+      { "form": "variety", "pos": "n.", "cn": "多样化；种类", "en": "a variety of reasons", "flag": "" },
+      { "form": "various", "pos": "adj.", "cn": "各种各样的", "en": "various reasons", "flag": "只作定语" },
+      { "form": "variation", "pos": "n.", "cn": "变化；差异", "en": "a variation in price", "flag": "" },
+      { "form": "variable", "pos": "adj./n.", "cn": "可变的；变量", "en": "variable weather", "flag": "" },
+      { "form": "invariably", "pos": "adv.", "cn": "总是，一贯地", "en": "He was invariably late.", "flag": "" }
+    ]
+  },
+  "root": {
+    "badge": "词根",
+    "title": "构词记忆法",
+    "root": "vari-",
+    "meaning": "= different / changing（不同、变化）",
+    "note": "源自拉丁语 varius（杂色的、多样的）。加不同后缀即成新词：variety、various、variable、invariable。",
+    "chant": "口诀：词根 vari 加尾巴 —— -ed 多样，-ety 种类，-ous 定语接复数，-able 可变，-ation 变化。"
+  },
+  "collocations": {
+    "title": "核心搭配 · 介词决定意思",
+    "sub": "高考必考",
+    "items": [
+      { "pat": "vary from A to B", "cn": "从 A 到 B 不等", "en": "Ticket prices vary from 30 yuan to 120 yuan.", "cnSentence": "票价从 30 元到 120 元不等。" },
+      { "pat": "vary between A and B", "cn": "在 A、B 之间变动", "en": "Salary scales vary between states.", "cnSentence": "各州的薪级标准各不相同。" },
+      { "pat": "vary in + 方面", "cn": "在……方面不同", "en": "The rooms vary in size.", "cnSentence": "这些房间大小不一。" },
+      { "pat": "vary with + 因素", "cn": "随……而变化", "en": "Stopping distances vary with the speed.", "cnSentence": "刹车距离随车速变化。" },
+      { "pat": "vary according to", "cn": "依据……而不同", "en": "Fees vary according to the course chosen.", "cnSentence": "费用因所选课程而异。" }
+    ]
+  },
+  "degrees": {
+    "title": "变化幅度 · 程度副词",
+    "sub": "写作提分关键",
+    "high": ["widely", "greatly", "dramatically", "enormously"],
+    "mid": ["considerably", "significantly", "substantially"],
+    "low": ["slightly", "a little", "to some extent"],
+    "note": "considerably 意为“相当大地”，与 consider 无关。"
+  },
+  "usage": {
+    "badge": "用法",
+    "title": "常用主语 · 及物用法",
+    "items": [
+      { "k": "常用主语", "en": "Prices · Costs · Opinions · Results · Quality", "cn": "+ vary —— 各不相同。" },
+      { "k": "及物用法", "en": "Vary your diet / routine.", "cn": "使……多样化。" }
+    ]
+  },
+  "contrast": {
+    "title": "四词辨析",
+    "sub": "vary / various / varied / variable",
+    "rows": [
+      { "word": "vary", "pos": "v.", "diff": "动态：彼此不同 / 发生波动。Opinions vary on this issue." },
+      { "word": "various", "pos": "adj.", "diff": "只作定语，后接复数名词：various reasons ✓ / various reason ✗" },
+      { "word": "varied", "pos": "adj.", "diff": "可作定语或表语，含褒义：a varied career; The menu is varied." },
+      { "word": "variable", "pos": "adj./n.", "diff": "强调不稳定或可调控：variable weather; a key variable" }
+    ]
+  },
+  "pitfalls": {
+    "title": "易错点提醒",
+    "items": [
+      "various 后必须是复数名词，且不用于表语位置。",
+      "主谓一致：A variety of activities were offered.（复数）／The variety of goods is amazing.（单数）",
+      "vary in 接“方面”（size, price），vary with 接“因素”（season, speed）。",
+      "不搭配：vary to / vary at ✗；表范围用 from…to… 或 between…and…。"
+    ]
+  },
+  "exam": {
+    "title": "高考应用 · 写作替换",
+    "items": [
+      { "h": "图表作文 · 描述数据变化", "en": "The proportion varied from 20% in 2010 to 45% in 2020.", "cn": "该比例从 2010 年的 20% 上升到了 45%。" },
+      { "h": "议论表达 · 观点存在差异", "en": "Opinions vary as to whether students should use phones at school.", "cn": "关于学生是否可以在校使用手机，人们看法不一。" }
+    ],
+    "tags": ["differ", "range from … to …", "fluctuate", "diverse", "a wide variety of"]
+  },
+  "practice": {
+    "title": "课堂练一练 · 用对 vary",
+    "sub": "先做题，再用绿色答案自查",
+    "items": [
+      { "q": "The temperature ______ (vary) greatly from day to day.", "a": "varies", "tip": "主语第三人称单数" },
+      { "q": "The two essays varied ______ length but agreed in content.", "a": "in", "tip": "“在……方面”" },
+      { "q": "房价随地区而异。（翻译）", "a": "House prices vary according to region.", "tip": "或 vary from region to region" }
+    ]
+  },
+  "meta": { "mode": "example", "note": "例证参考 Cambridge / Oxford 词典 · 可自行核对" }
+}

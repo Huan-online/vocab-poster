@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 无头浏览器与调试产物
+.selftest-profile/
+*.pdf
+_dom*.html
+_screenshot*.png
+*.log
