@@ -2061,8 +2061,11 @@ function buildOverview(items){
   const rows = items.map(({ w, m }, i) => {
     const h = m.head || {};
     const cos = (m.collocations && m.collocations.items || []).slice(0, 3).map(x => x.pat).join("；");
-    let pit = ((m.pitfalls && m.pitfalls.items || [])[0] || "");
-    if(/^（词典模式未提供/.test(pit)) pit = "";
+    const pits = (m.pitfalls && m.pitfalls.items || [])
+      .filter(x => x && !/^（词典模式未提供/.test(x));
+    const pitHtml = pits.length
+      ? pits.map((p, k) => `<span>${pits.length > 1 ? (k + 1) + ". " : ""}${esc(p)}</span>`).join("<br>")
+      : "";
     return `<tr>
       <td class="n">${i + 1}</td>
       <td class="w">${esc(w)}</td>
@@ -2070,7 +2073,7 @@ function buildOverview(items){
       <td class="pos">${esc(h.pos || "")}</td>
       <td>${esc(h.gloss || "")}</td>
       <td class="co">${esc(cos)}</td>
-      <td class="pit">${esc(pit.length > 46 ? pit.slice(0, 46) + "…" : pit)}</td>
+      <td class="pit">${pitHtml}</td>
     </tr>`;
   }).join("");
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>单词总览（${items.length} 个词）</title>
@@ -2088,7 +2091,9 @@ function buildOverview(items){
   td.ipa{font-family:Georgia,serif;color:#4f46e5;white-space:nowrap}
   td.pos{color:#0369a1;white-space:nowrap}
   td.co{font-family:Georgia,serif;color:#0f766e}
-  td.pit{color:#9f1239;font-size:12px}
+  td.pit{color:#9f1239;font-size:11.5px;line-height:1.6;width:34%}
+  td.pit span{display:inline;white-space:normal}
+  th:last-child{width:34%}
   @media print{body{margin:0;max-width:none}}
 </style></head><body>
 <h1>单词总览 · ${items.length} 个词</h1>
@@ -2574,6 +2579,13 @@ if(location.hash === "#selftest"){
     const one = [{ w: "vary", m: model }];
     const ovHtml = buildOverview(one);
     ck("总览表生成", ovHtml.includes("<table") && ovHtml.includes("vary") && ovHtml.includes("核心搭配"));
+    const longPit = "这是一条很长的易错点说明，用来验证总览表不会把文字截断；后半句也必须完整出现：END-MARKER";
+    const mm = JSON.parse(JSON.stringify(model));
+    mm.pitfalls.items = [longPit, "第二条易错点也要能看到"];
+    const ov2 = buildOverview([{ w: "probe", m: mm }]);
+    ck("总览表完整显示易错点（不截断）", ov2.includes("END-MARKER") && ov2.includes("第二条易错点也要能看到"));
+    const csv2 = buildCsv([{ w: "probe", m: mm }]);
+    ck("CSV 易错点完整", csv2.includes("END-MARKER") && csv2.includes("第二条易错点也要能看到"));
     const prHtml = buildPractice(one);
     ck("练习单生成（题目+答案）", !!prHtml && prHtml.includes("参考答案") && prHtml.includes("varies"));
     const csvText = buildCsv(one);
