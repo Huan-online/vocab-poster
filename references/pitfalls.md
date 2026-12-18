@@ -361,6 +361,7 @@ function stateStr(){ return JSON.stringify({ m: model, v: viewCfg, o: sectionOrd
 
 两个坑：
 
+- 把名字提成常量 `const LOGO_NAME = "YourBrand"`（顶栏徽标 `#logoBrand` 与 `sigEl()` 都读它）：示例文件改成占位名、自检断言与常量比对，发布前一行就能换掉；**`assets/preview.png` 也要用示例版重新截图**，否则截图里还是真名。
 - 深色主题要单独设颜色（`#sheet[data-theme="dark"] .sig{color:#94a3b8}`），默认的 `--muted` 在 `#101828` 上几乎看不见；
 - 署名叫"最后一行"，会被 `#viewport` 底部 26px 的固定提示条挡住一半 —— 截图核查时**必须滚到底**（`viewport.scrollTop = scrollHeight`）才看得见，不然会误判成"没渲染出来"。
 
