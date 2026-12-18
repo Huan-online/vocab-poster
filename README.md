@@ -83,24 +83,6 @@ python3 scripts/verify_webapp.py examples/word-poster.html
 | `transform: scale()` 不改变布局尺寸 | 打印分页按未缩放算 → 必须显式占位 |
 | `contenteditable` 空 div 仍有行盒 | 空字段要 `:empty{display:none}`，否则卡片虚高 |
 
-## 发布到 GitHub 前
-
-- [ ] 把 `SKILL.md` / `LICENSE` 里的作者名换成你自己的（当前为 `Huan-online`）
-- [ ] 把 `examples/word-poster.html` 里的 `const LOGO_NAME = "YourBrand"` 改成你的署名（它就是顶栏徽标 + 海报右下角署名；不想要可直接删掉 `#logoBrand` 与 `sigEl()`）
-- [ ] 用自己项目的截图替换 `assets/preview.png`（1 张就够，最好带真实内容）
-- [ ] 改仓库名/描述，删掉不需要的 `examples/`
-- [ ] 跑一次 `python3 scripts/verify_webapp.py examples/word-poster.html` 确认退出码 0
-- [ ] **隐私 / 密钥扫描**（上传前必做）：
-
-  ```bash
-  python3 scripts/scan_privacy.py
-  # 扫工作区 + 全部 git 历史；输出「✅ 干净」才推，退出码 1 表示有命中
-  ```
-  想连自己的名字/昵称一起查，把它填进脚本顶部的 `EXTRA_WORDS`。
-
-- [ ] `git config user.name / user.email` 改成你自己的（否则提交记录里是模板占位身份）
-- [ ] 若要发到 SkillHub / ClawHub：把 `SKILL.md` 放在仓库根，slug 用 `vocab-poster`
-
 ## 许可
 
 MIT — 见 [LICENSE](LICENSE)。
