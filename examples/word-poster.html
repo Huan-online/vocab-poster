@@ -368,7 +368,7 @@
   #sheet[data-theme="dark"] .delcard{background:#1b2740;border-color:#3a4a6b;color:#94a3b8;}
   #sheet[data-theme="dark"] [contenteditable]:focus{background:#243354 !important;color:#e2e8f0 !important;box-shadow:0 0 0 2px #6366f1;}
 
-  /* YourBrand 徽标 / 署名 */
+  /* logo 徽标 / 署名（文字来自 LOGO_NAME） */
   #bar .logo .brand{display:inline-flex;align-items:center;height:19px;padding:0 8px;margin-left:8px;border-radius:999px;
     background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;font:700 10.5px/1 "Segoe UI",Arial,sans-serif;
     letter-spacing:.04em;vertical-align:2px;}
@@ -384,7 +384,7 @@
 <body>
 
 <div id="bar">
-  <span class="logo">Word Poster<small>单词分析海报</small><b class="brand" title="YourBrand">YourBrand</b></span>
+  <span class="logo">Word Poster<small>单词分析海报</small><b class="brand" id="logoBrand" title=""></b></span>
   <input id="word" list="wordHist" placeholder="输入任意单词，如 vary / adapt" spellcheck="false"
          autocomplete="off" aria-label="单词">
   <button class="btn primary" id="btnGen">生成</button>
@@ -732,6 +732,12 @@ const EXAMPLE = {
    ========================================================================= */
 let model = null;
 let settings = LS.get("wp:settings", { base:"https://api.deepseek.com/v1", model:"deepseek-chat", key:"", temp:0.4 });
+/* 【发布前改这里】署名 / logo 名：顶栏徽标、海报右下角都读它 */
+const LOGO_NAME = "YourBrand";   // ← 发布前改成你的署名
+(function initBrand(){
+  const b = document.getElementById("logoBrand");
+  if(b){ b.textContent = LOGO_NAME; b.title = LOGO_NAME; }
+})();
 let viewCfg = LS.get("wp:view", { cols:3, scale:1, theme:"paper", hidden:[], paper:"A3L" });
 let history = LS.get("wp:history", []);
 let undoStack = [], redoStack = [];
@@ -749,8 +755,8 @@ const PAPER = {
 function sigEl(){
   const d = document.createElement("div");
   d.className = "sig";
-  d.title = "YourBrand";
-  d.innerHTML = '<span class="h">H</span><span class="t">YourBrand</span>';
+  d.title = LOGO_NAME;
+  d.innerHTML = '<span class="h">' + esc(LOGO_NAME.slice(0, 1)) + '</span><span class="t">' + esc(LOGO_NAME) + '</span>';
   return d;
 }
 
@@ -2592,8 +2598,8 @@ if(location.hash === "#selftest"){
     ck("点撤销恢复被删条目", model.pitfalls.items.length === pBefore + 1);
     ck("顶栏撤销按钮存在", !!document.querySelector("#btnUndo"));
     ck("顶栏前进按钮存在", !!document.querySelector("#btnRedo"));
-    ck("顶栏有 YourBrand 徽标", !!document.querySelector("#bar .brand") && $("#bar .brand").textContent.trim() === "YourBrand");
-    ck("海报底部有 YourBrand 署名", !!document.querySelector("#sheet .sig .t") && $("#sheet .sig .t").textContent.trim() === "YourBrand");
+    ck("顶栏有 logo 徽标", !!document.querySelector("#bar .brand") && $("#bar .brand").textContent.trim() === LOGO_NAME);
+    ck("海报底部有署名", !!document.querySelector("#sheet .sig .t") && $("#sheet .sig .t").textContent.trim() === LOGO_NAME);
     ck("撤销后前进按钮可用", !document.querySelector("#btnRedo").disabled);
     document.querySelector("#btnRedo").click();
     ck("前进按钮重做删除", model.pitfalls.items.length === pBefore);
@@ -2772,7 +2778,7 @@ if(location.hash === "#selftest"){
       const bad = contrastAudit(t);
       ck("对比度审计 " + t + "（不达标 " + bad.length + " 处）", bad.length === 0);
     });
-    ck("打印节点含 YourBrand 署名", !!pn.querySelector(".sig .t") && pn.querySelector(".sig .t").textContent.trim() === "YourBrand");
+    ck("打印节点含署名", !!pn.querySelector(".sig .t") && pn.querySelector(".sig .t").textContent.trim() === LOGO_NAME);
     const pw = parseFloat(pn.style.width), ph = parseFloat(pn.style.height);
     ck("打印节点按缩放尺寸占位", pw > 700 && pw <= 1540 && ph > 300 && ph <= 1070);
     ck("打印节点内含 1580 宽海报", pn.firstChild && pn.firstChild.style.width === "1580px");
