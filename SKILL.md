@@ -2,7 +2,7 @@
 name: vocab-poster
 description: Build editable single-file visual webpages from JSON.
 version: 1.0.0
-author: "<在此填你的名字> (<github-id>), Hermes Agent"
+author: "YOUR NAME (@your-github-id)"
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
@@ -11,7 +11,7 @@ metadata:
     related_skills: []
 ---
 
-# Editable Visual Webapp Skill
+# Vocab Poster — 可编辑可视化网页 Skill
 
 把"一张好看的知识图"做成"一个可编辑的产品"：**JSON 模型驱动渲染 → 就地编辑 → 可选 LLM 生成内容 → 无头浏览器自检 → 单文件交付**。
 产物是一个 HTML 文件：双击就能用、能离线、能发给同事或学生。不含后端、数据库和构建步骤。
@@ -67,7 +67,7 @@ metadata:
    *判据*：`--print-to-pdf` 输出恰好 1 页；导出的 HTML 换个浏览器打开就是改过的内容。
 
 6. **写 `#selftest`（本 skill 的核心交付物）。**
-   30 条以上真实断言：几何对齐、编辑写回、增删、分栏、引擎解析、导出、打印节点。
+   80 条以上真实断言（示例 85 条）：几何对齐、编辑写回、增删、分栏、引擎解析、导出、打印节点。
    *判据*：`scripts/verify_webapp.py` 退出码 0，标题为 `SELFTEST-ALL-PASS`。
 
 7. **打磨交互与人话错误。**
@@ -122,8 +122,8 @@ grep -c "/Type /Page" out.pdf
 
 - `references/schema-design.md` — 字段设计方法论 + 完整示例 schema + 换题材怎么改
 - `references/llm-json-contract.md` — 系统提示词全文、容错解析、重试与超时、端点实测
-- `references/verification-harness.md` — 自检模板、34 条断言清单、无头命令矩阵
-- `references/pitfalls.md` — 10 个坑的完整复盘与代码修正
+- `references/verification-harness.md` — 自检模板、断言清单（示例 85 条）、无头命令矩阵
+- `references/pitfalls.md` — 16 个坑的完整复盘与代码修正
 - `references/fallback-engines.md` — dictionaryapi / datamuse 用法、字段映射、形态学规则
 - `templates/app-skeleton.html` — 能跑的最小骨架（渲染 + 编辑 + 自检）
 - `templates/pack-columns.js` — 最矮列优先的打包算法
@@ -131,4 +131,5 @@ grep -c "/Type /Page" out.pdf
 - `templates/print-and-export.js` — 打印占位与"烘焙导出"
 - `templates/model-schema.example.json` — `vary` 的完整 model
 - `scripts/verify_webapp.py` — 一条命令跑自检并给出退出码
+- `scripts/scan_privacy.py` — 上传前扫描：密钥串 / 本机路径 / 私人邮箱 / 图片元数据
 - `examples/word-poster.html` — 完整产品：单词分析海报生成器

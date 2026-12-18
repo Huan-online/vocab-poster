@@ -15,12 +15,12 @@
 
 ```bash
 python3 scripts/verify_webapp.py examples/word-poster.html
-# → 34 PASS / 0 FAIL，退出码 0
+# → 85 PASS / 0 FAIL，退出码 0
 ```
 
 脚本做的事：找浏览器（`msedge.exe` / `chrome` / `chromium`）→ 打开 `file://.../app.html#selftest` → `--dump-dom` → 正则取 `<pre id="log">` → `html.unescape` → 统计 PASS/FAIL → 打印并与期望比较。
 
-## 断言清单（34 条，按类分组）
+## 断言清单（示例 85 条，按类分组）
 
 | 类 | 断什么 | 为什么必须有 |
 |---|---|---|
