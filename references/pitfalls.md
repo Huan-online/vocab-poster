@@ -363,3 +363,19 @@ function stateStr(){ return JSON.stringify({ m: model, v: viewCfg, o: sectionOrd
 
 - 深色主题要单独设颜色（`#sheet[data-theme="dark"] .sig{color:#94a3b8}`），默认的 `--muted` 在 `#101828` 上几乎看不见；
 - 署名叫"最后一行"，会被 `#viewport` 底部 26px 的固定提示条挡住一半 —— 截图核查时**必须滚到底**（`viewport.scrollTop = scrollHeight`）才看得见，不然会误判成"没渲染出来"。
+
+
+### 主题别用内联样式切：整块走 CSS，并用"对比度审计"当自检
+
+第一版深色主题是在 `applyTheme()` 里 `querySelectorAll(...)` 逐个节点写 `style.color/background`。结果必然漏：`易错点`、`词根词缀`、`文化/提示` 仍是浅底，而字被改成浅色 —— 就是"白底白字"。两个硬伤：
+
+- 手写选择器清单总有漏项，而且新增卡片时没人会想起回来补；
+- **JS 里也可能有内联样式**：搭配中文小注就是 `sp.style.cssText = "...color:#64748b..."`，CSS 里写多高优先级的 `#sheet[data-theme="dark"] .co .pat span{color:…}` 都盖不过内联（除非 `!important`）。切换主题前先搜 `cssText` / `.style.color`。
+
+正确做法：
+
+1. `applyTheme()` 只做两件事：设 `sheet.style.background` 与 `--paper`；
+2. 深色规则集中写成 `#sheet[data-theme="dark"] .card{…}` 一大块（按卡片分节注释），用 `#sheet` 前缀保证优先级；
+3. **把"对比度审计"写进自检**（`contrastAudit(theme)`）：遍历 `#sheet *` 里有文字的元素，`getComputedStyle` 取 `color`，向上逐层合成 `backgroundColor` 得有效背景（遇到 `backgroundImage` 渐变就跳过，如 `.head`），按 WCAG 算对比度（正文 < 4.5、大字/粗体 < 3 记为不达标），三个主题各断言"不达标 0 处"。
+
+这样下次改配色、加卡片，跑一遍自检就知道有没有"看不清"的地方，不用人眼盯截图。

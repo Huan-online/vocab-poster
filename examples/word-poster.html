@@ -305,6 +305,69 @@
     #printArea{display:block;width:100%;}
     #printArea svg{width:100%;height:auto;display:block;}
   }
+  /* ---------------- 深色主题（整块走 CSS；applyTheme 不再写内联样式） ---------------- */
+  #sheet[data-theme="dark"] .card{background:#16213a;border-color:#2b3a55;}
+  #sheet[data-theme="dark"] .stitle h2{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .stitle .sub,
+  #sheet[data-theme="dark"] .sub,
+  #sheet[data-theme="dark"] .plantxt{color:#94a3b8;}
+  /* 词形变化 */
+  #sheet[data-theme="dark"] .formsx div{background:#1b2740;border-color:#2b3a55;}
+  #sheet[data-theme="dark"] .formsx .w{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .formsx .t{color:#a5b4fc;}
+  #sheet[data-theme="dark"] .rule{background:#1b2740;border-left-color:#6366f1;color:#cbd5e1;}
+  #sheet[data-theme="dark"] .rule b{color:#a5b4fc;}
+  #sheet[data-theme="dark"] .rule code{background:#243354;color:#c7d2fe;}
+  /* 词族 */
+  #sheet[data-theme="dark"] .fam .f{background:#1b2740;border-color:#2b3a55;}
+  #sheet[data-theme="dark"] .fam .w{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .fam .m{color:#cbd5e1;}
+  #sheet[data-theme="dark"] .fam .e{color:#94a3b8;}
+  /* 词根词缀 */
+  #sheet[data-theme="dark"] .root{background:#2b2413;border-color:#5b4a1f;color:#fde68a;}
+  #sheet[data-theme="dark"] .root .r,
+  #sheet[data-theme="dark"] .root b{color:#fbbf24;}
+  #sheet[data-theme="dark"] .root .chant{background:#3a2f16;color:#fde68a;}
+  /* 核心搭配 */
+  #sheet[data-theme="dark"] .co .row{background:#1b2740;border-color:#2b3a55;border-left-color:#2dd4bf;}
+  #sheet[data-theme="dark"] .co .pat{color:#5eead4;}
+  #sheet[data-theme="dark"] .co .pat span{color:#94a3b8;}
+  #sheet[data-theme="dark"] .co .ex{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .co .ex b{color:#5eead4;}
+  #sheet[data-theme="dark"] .co .cn{color:#94a3b8;}
+  /* 变化幅度 */
+  #sheet[data-theme="dark"] .deg .lab{color:#94a3b8;}
+  #sheet[data-theme="dark"] .deg .words{color:#e2e8f0;}
+  /* 用法要点 */
+  #sheet[data-theme="dark"] .usg .u{background:#1b2740;border-color:#2b3a55;border-left-color:#38bdf8;color:#cbd5e1;}
+  #sheet[data-theme="dark"] .usg .en{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .usg .cn{color:#94a3b8;}
+  /* 近义辨析 */
+  #sheet[data-theme="dark"] .cmp td{color:#cbd5e1;border-top-color:#2b3a55;}
+  #sheet[data-theme="dark"] .cmp td.w{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .cmp td.p{color:#7dd3fc;}
+  #sheet[data-theme="dark"] .cmp .lim{color:#fda4af;}
+  /* 易错点 */
+  #sheet[data-theme="dark"] .pit .p{background:#2b1b26;border-color:#5c2b3a;color:#fecdd3;}
+  #sheet[data-theme="dark"] .pit .p b{color:#fda4af;}
+  #sheet[data-theme="dark"] .pit .x{color:#fda4af;}
+  /* 文化 / 提示 */
+  #sheet[data-theme="dark"] .cul .line{background:#1b2740;border-color:#2b3a55;color:#cbd5e1;}
+  #sheet[data-theme="dark"] .ok{color:#86efac;}
+  /* 高考 / 考试 */
+  #sheet[data-theme="dark"] .exam .e{background:#1b2740;border-color:#2b3a55;}
+  #sheet[data-theme="dark"] .exam .h{color:#a5b4fc;}
+  #sheet[data-theme="dark"] .exam p{color:#e2e8f0;}
+  #sheet[data-theme="dark"] .exam p.cn{color:#94a3b8;}
+  #sheet[data-theme="dark"] .exam .tags span{background:#243354;border-color:#34456b;color:#c7d2fe;}
+  /* 行内小控件 + 编辑聚焦态 */
+  #sheet[data-theme="dark"] .fillbtn,
+  #sheet[data-theme="dark"] .del,
+  #sheet[data-theme="dark"] .addrow,
+  #sheet[data-theme="dark"] .secmove button,
+  #sheet[data-theme="dark"] .delcard{background:#1b2740;border-color:#3a4a6b;color:#94a3b8;}
+  #sheet[data-theme="dark"] [contenteditable]:focus{background:#243354 !important;color:#e2e8f0 !important;box-shadow:0 0 0 2px #6366f1;}
+
   /* YourBrand 徽标 / 署名 */
   #bar .logo .brand{display:inline-flex;align-items:center;height:19px;padding:0 8px;margin-left:8px;border-radius:999px;
     background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;font:700 10.5px/1 "Segoe UI",Arial,sans-serif;
@@ -914,7 +977,7 @@ function collectCards(){
         const sp = document.createElement("span"); sp.textContent = it.cn;
         sp.contentEditable = "true"; sp.spellcheck = false;
         sp.dataset.p = `collocations.items.${idx}.cn`;
-        sp.style.cssText = "font-family:var(--han);font-size:11px;color:#64748b;margin-left:8px;font-weight:400";
+        sp.style.cssText = "font-family:var(--han);font-size:11px;margin-left:8px;font-weight:400";
         r.querySelector(".pat").appendChild(sp);
       }
       if(!it.en && !it.cnSentence){
@@ -1093,19 +1156,52 @@ function posClass(pos){
 /* =========================================================================
    4. 主题 / 适配
    ========================================================================= */
+/* 对比度审计：把当前主题下"有文字的元素"与其有效背景做对比，返回不达标清单。
+   用于自检，能挡住"深色主题下某张卡片还是白底/浅字"这类回归。 */
+function contrastAudit(theme){
+  const prevTheme = viewCfg.theme;
+  viewCfg.theme = theme; render();
+  const parse = str => { const m = /rgba?\(([^)]+)\)/.exec(str || ""); if(!m) return null;
+    const q = m[1].split(",").map(Number); return [q[0], q[1], q[2], q.length > 3 ? q[3] : 1]; };
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const bgOf = el => {              // 逐层叠出有效背景；遇到渐变（如 .head）直接跳过
+    const stack = []; let n = el;
+    while(n && n.nodeType === 1){
+      const cs = getComputedStyle(n);
+      if(cs.backgroundImage && cs.backgroundImage !== "none") return null;
+      const c = parse(cs.backgroundColor); if(c && c[3] > 0) stack.push(c);
+      n = n.parentElement;
+    }
+    let out = [255, 255, 255];
+    for(let i = stack.length - 1; i >= 0; i--){ const g = stack[i];
+      out = [g[0]*g[3] + out[0]*(1-g[3]), g[1]*g[3] + out[1]*(1-g[3]), g[2]*g[3] + out[2]*(1-g[3])]; }
+    return out;
+  };
+  const bad = [];
+  document.querySelectorAll("#sheet *").forEach(el => {
+    const cs = getComputedStyle(el);
+    if(cs.display === "none" || cs.visibility === "hidden") return;
+    let txt = ""; el.childNodes.forEach(ch => { if(ch.nodeType === 3) txt += ch.nodeValue; });
+    txt = txt.trim(); if(!txt) return;
+    const col = parse(cs.color), bg = bgOf(el);
+    if(!col || !bg) return;
+    const l1 = lum([col[0], col[1], col[2]]), l2 = lum(bg);
+    const r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const big = parseFloat(cs.fontSize) >= 18 || (parseFloat(cs.fontSize) >= 14 && parseInt(cs.fontWeight) >= 700);
+    if(r < (big ? 3 : 4.5)) bad.push({ cls: el.className || el.tagName, ratio: Math.round(r * 100) / 100, text: txt.slice(0, 16) });
+  });
+  viewCfg.theme = prevTheme; render();
+  return bad;
+}
+
 function applyTheme(sheet){
   const t = viewCfg.theme || "paper";
   const paper = t === "paper" ? "#fffdf7" : t === "clean" ? "#ffffff" : "#101828";
   sheet.style.background = paper;
   document.documentElement.style.setProperty("--paper", paper);
-  if(t === "dark"){
-    sheet.querySelectorAll(".card").forEach(c=>{ c.style.background = "#16213a"; c.style.borderColor = "#2b3a55"; });
-    sheet.querySelectorAll(".stitle h2, .cmp td.d, .fam .w, .usg .en, .co .ex, .pit .p, .exam p, .formsx .w, .rule")
-      .forEach(n=>{ n.style.color = "#e2e8f0"; });
-    sheet.querySelectorAll(".fam .f, .usg .u, .co .row, .exam .e, .deg .d, .formsx div")
-      .forEach(n=>{ n.style.background = "#1b2740"; n.style.borderColor = "#2b3a55"; });
-    sheet.querySelectorAll(".plantxt,.cn,.fam .m,.fam .e,.rule,.sub").forEach(n=>{ n.style.color = "#94a3b8"; });
-  }
+  // 深色主题的配色全部写在 CSS 的 #sheet[data-theme="dark"] 规则里，
+  // 不再逐个节点塞内联样式（否则总会漏掉一两个卡片，出现白底白字）。
 }
 
 function fitToWidth(){
@@ -2672,6 +2768,10 @@ if(location.hash === "#selftest"){
 
     const pn = buildPrintNode();
     ck("打印节点含标题", !!pn.querySelector(".head h1"));
+    ["paper", "clean", "dark"].forEach(t => {
+      const bad = contrastAudit(t);
+      ck("对比度审计 " + t + "（不达标 " + bad.length + " 处）", bad.length === 0);
+    });
     ck("打印节点含 YourBrand 署名", !!pn.querySelector(".sig .t") && pn.querySelector(".sig .t").textContent.trim() === "YourBrand");
     const pw = parseFloat(pn.style.width), ph = parseFloat(pn.style.height);
     ck("打印节点按缩放尺寸占位", pw > 700 && pw <= 1540 && ph > 300 && ph <= 1070);
