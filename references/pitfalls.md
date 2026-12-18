@@ -354,7 +354,7 @@ function stateStr(){ return JSON.stringify({ m: model, v: viewCfg, o: sectionOrd
 
 ### 署名/水印：放两处，且必须是"渲染产物"
 
-给产品打一个个人 logo（如 `YourBrand`）时，落脚点有两个，缺一不可：
+给产品打一个个人 logo（如 `YOURNAME`）时，落脚点有两个，缺一不可：
 
 1. **顶栏**：logo 文字后面跟一个小胶囊徽标（渐变底 + 白字），`title` 给全称；宽度只占 ~44px，注意和响应式断点一起算。
 2. **海报内部**：作为 `.sheet` 的**最后一个子元素**（`root.appendChild(sigEl())`），不能放在页面壳里 —— 只有放进去，打印克隆（`buildPrintNode` 克隆 `#sheet`）、导出 HTML、批量合订本 `book.html` 才会自动带上它，不用各自再写一遍。
