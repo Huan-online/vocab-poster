@@ -305,13 +305,23 @@
     #printArea{display:block;width:100%;}
     #printArea svg{width:100%;height:auto;display:block;}
   }
+  /* YourBrand 徽标 / 署名 */
+  #bar .logo .brand{display:inline-flex;align-items:center;height:19px;padding:0 8px;margin-left:8px;border-radius:999px;
+    background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;font:700 10.5px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.04em;vertical-align:2px;}
+  .sig{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:1px 4px 0 0;padding-top:1px;
+    font-family:Georgia,"Times New Roman",serif;font-size:12px;letter-spacing:.06em;color:#94a3b8;}
+  .sig .h{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;
+    background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;font:700 10.5px/1 "Segoe UI",Arial,sans-serif;letter-spacing:0;}
+  .sig .t{font-weight:600;}
+  #sheet[data-theme="dark"] .sig{color:#94a3b8;}
 </style>
 <style id="pageStyle">@page{size:A3 landscape;margin:6mm;}</style>
 </head>
 <body>
 
 <div id="bar">
-  <span class="logo">Word Poster<small>单词分析海报 · 可编辑</small></span>
+  <span class="logo">Word Poster<small>单词分析海报</small><b class="brand" title="YourBrand">YourBrand</b></span>
   <input id="word" list="wordHist" placeholder="输入任意单词，如 vary / adapt" spellcheck="false"
          autocomplete="off" aria-label="单词">
   <button class="btn primary" id="btnGen">生成</button>
@@ -673,6 +683,14 @@ const PAPER = {
 /* =========================================================================
    3. 渲染
    ========================================================================= */
+function sigEl(){
+  const d = document.createElement("div");
+  d.className = "sig";
+  d.title = "YourBrand";
+  d.innerHTML = '<span class="h">H</span><span class="t">YourBrand</span>';
+  return d;
+}
+
 function render(){
   const sheet = $("#sheet");
   sheet.innerHTML = "";
@@ -728,6 +746,7 @@ function render(){
 
   const prac = practiceEl();
   if(prac) root.appendChild(prac);
+  root.appendChild(sigEl());
   applyTheme(sheet);
   fitToWidth();
   syncUndoBtns();     // 每次重渲染后刷新"撤销"按钮的可用状态
@@ -2477,6 +2496,8 @@ if(location.hash === "#selftest"){
     ck("点撤销恢复被删条目", model.pitfalls.items.length === pBefore + 1);
     ck("顶栏撤销按钮存在", !!document.querySelector("#btnUndo"));
     ck("顶栏前进按钮存在", !!document.querySelector("#btnRedo"));
+    ck("顶栏有 YourBrand 徽标", !!document.querySelector("#bar .brand") && $("#bar .brand").textContent.trim() === "YourBrand");
+    ck("海报底部有 YourBrand 署名", !!document.querySelector("#sheet .sig .t") && $("#sheet .sig .t").textContent.trim() === "YourBrand");
     ck("撤销后前进按钮可用", !document.querySelector("#btnRedo").disabled);
     document.querySelector("#btnRedo").click();
     ck("前进按钮重做删除", model.pitfalls.items.length === pBefore);
@@ -2651,6 +2672,7 @@ if(location.hash === "#selftest"){
 
     const pn = buildPrintNode();
     ck("打印节点含标题", !!pn.querySelector(".head h1"));
+    ck("打印节点含 YourBrand 署名", !!pn.querySelector(".sig .t") && pn.querySelector(".sig .t").textContent.trim() === "YourBrand");
     const pw = parseFloat(pn.style.width), ph = parseFloat(pn.style.height);
     ck("打印节点按缩放尺寸占位", pw > 700 && pw <= 1540 && ph > 300 && ph <= 1070);
     ck("打印节点内含 1580 宽海报", pn.firstChild && pn.firstChild.style.width === "1580px");

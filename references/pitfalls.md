@@ -350,3 +350,16 @@ function stateStr(){ return JSON.stringify({ m: model, v: viewCfg, o: sectionOrd
 - **两个按钮各自置灰**：`btnUndo.disabled = !undoStack.length`、`btnRedo.disabled = !redoStack.length`，且都要在 `render()` 里刷新（因为很多动作不走显式快照）；
 - `snapshot()` 里清空 `redoStack`——一旦有新编辑，"前进"历史就作废，按钮应立刻变灰；
 - 多一个按钮意味着顶栏要多出 ~70px：把响应式断点从 `max-width:1260` 提前到 `~1500`（缩 padding/字号/输入框宽度），否则 1440 屏上最后一个「打印」会被挤出可视区。
+
+
+### 署名/水印：放两处，且必须是"渲染产物"
+
+给产品打一个个人 logo（如 `YourBrand`）时，落脚点有两个，缺一不可：
+
+1. **顶栏**：logo 文字后面跟一个小胶囊徽标（渐变底 + 白字），`title` 给全称；宽度只占 ~44px，注意和响应式断点一起算。
+2. **海报内部**：作为 `.sheet` 的**最后一个子元素**（`root.appendChild(sigEl())`），不能放在页面壳里 —— 只有放进去，打印克隆（`buildPrintNode` 克隆 `#sheet`）、导出 HTML、批量合订本 `book.html` 才会自动带上它，不用各自再写一遍。
+
+两个坑：
+
+- 深色主题要单独设颜色（`#sheet[data-theme="dark"] .sig{color:#94a3b8}`），默认的 `--muted` 在 `#101828` 上几乎看不见；
+- 署名叫"最后一行"，会被 `#viewport` 底部 26px 的固定提示条挡住一半 —— 截图核查时**必须滚到底**（`viewport.scrollTop = scrollHeight`）才看得见，不然会误判成"没渲染出来"。
