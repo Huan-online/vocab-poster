@@ -30,7 +30,14 @@
     #word{width:150px;}
     #engine{max-width:150px;}
   }
-  @media (max-width:1260px){ #word{width:130px;} #bar .btn{padding:0 6px;font-size:11.5px;} }
+  @media (max-width:1500px){
+    #bar{gap:5px;padding:0 8px;}
+    #bar .btn{padding:0 7px;font-size:11.5px;}
+    #word{width:132px;}
+    #engine{max-width:132px;}
+    #bar .logo{font-size:15px;}
+  }
+  @media (max-width:1300px){ #word{width:110px;} #bar .btn{padding:0 5px;} }
   #bar .logo{font-family:var(--latin);font-weight:700;font-size:17px;color:var(--indigo-d);margin-right:4px;white-space:nowrap;}
   #bar .logo small{font-family:var(--han);font-weight:400;font-size:11.5px;color:var(--muted);margin-left:6px;}
   #word{width:210px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;
@@ -310,7 +317,7 @@
   <button class="btn primary" id="btnGen">生成</button>
   <button class="btn" id="btnRefine" title="用 AI 重写 / 再生成一版">AI 精修</button>
   <select id="engine" title="生成方式">
-    <option value="ai">AI 精细版（需填 Key）</option>
+    <option value="ai">AI 精细版（需 Key）</option>
     <option value="dict">词典基础版（免费）</option>
     <option value="manual">空白模板（自己填）</option>
   </select>
@@ -324,9 +331,10 @@
   <button class="btn" id="btnImport">导入</button>
   <button class="btn" id="btnBatch" title="粘贴词表，一次生成多张海报并打包">批量</button>
   <span class="split" id="undoSplit">
-    <button class="btn" id="btnUndo" title="撤销上一步（Ctrl+Z）；重做用 Ctrl+Shift+Z">↶ 撤销</button>
+    <button class="btn" id="btnUndo" title="撤销上一步（Ctrl+Z）">↶ 撤销</button>
     <button class="btn caret" id="btnHist" title="撤销历史（可点回任意一步）">▾</button>
   </span>
+  <button class="btn" id="btnRedo" title="前进 / 重做（Ctrl+Shift+Z 或 Ctrl+Y）">↷ 前进</button>
   <button class="btn" id="btnPng">导出 PDF</button>
   <button class="btn" id="btnHtml">导出 HTML</button>
   <button class="btn" id="btnPrint">打印</button>
@@ -342,7 +350,7 @@
   <span>悬停卡片出现 <b>＋ 添加</b> / <b>✕ 删除</b> / <b>↑↓ 调序</b></span>
   <span>输入单词后回车即可生成</span>
   <span>修改自动保存在本机浏览器</span>
-  <span><b>↶ 撤销 ▾</b> 可退回任意一步（改字 / 增删 / 版面 / 顺序）</span>
+  <span><b>↶ 撤销 / ↷ 前进</b> 可逐步回退或恢复（改字 / 增删 / 版面 / 顺序）</span>
 </div>
 
 <div class="modal" id="mSettings">
@@ -505,6 +513,8 @@ function syncUndoBtns(){
   u.disabled = off;                              // 没东西可撤时置灰，避免"点了没反应"
   const sp = $("#undoSplit");
   if(sp) sp.classList.toggle("off", off);
+  const r = $("#btnRedo");
+  if(r) r.disabled = !redoStack.length;          // 没有可前进的步骤时置灰
 }
 let busyTimer = null, busyT0 = 0, activeAbort = null, userCancelled = false;
 function busy(on, text, sub){
@@ -1842,6 +1852,7 @@ document.addEventListener("click", e=>{
 $("#btnGen").onclick = ()=> generate($("#word").value, $("#engine").value);
 $("#word").addEventListener("keydown", e=>{ if(e.key === "Enter") $("#btnGen").click(); });
 $("#btnUndo").onclick = ()=>{ undo(); };
+$("#btnRedo").onclick = ()=>{ redo(); };
 $("#btnExample").onclick = ()=>{
   snapshot("载入示例 vary");
   model = structuredClone(EXAMPLE0);
@@ -2465,6 +2476,12 @@ if(location.hash === "#selftest"){
     document.querySelector("#toast .tact").click();
     ck("点撤销恢复被删条目", model.pitfalls.items.length === pBefore + 1);
     ck("顶栏撤销按钮存在", !!document.querySelector("#btnUndo"));
+    ck("顶栏前进按钮存在", !!document.querySelector("#btnRedo"));
+    ck("撤销后前进按钮可用", !document.querySelector("#btnRedo").disabled);
+    document.querySelector("#btnRedo").click();
+    ck("前进按钮重做删除", model.pitfalls.items.length === pBefore);
+    undo();
+    ck("再撤销又恢复", model.pitfalls.items.length === pBefore + 1);
 
     /* 删除整张卡片 + 撤销历史面板 */
     const rowsBefore = model.contrast.rows.length;

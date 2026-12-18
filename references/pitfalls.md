@@ -340,3 +340,13 @@ function stateStr(){ return JSON.stringify({ m: model, v: viewCfg, o: sectionOrd
 - 行变高是正常的，打印会分页，不需要"控制在一页"。
 
 （CSV 里本来就是全文；Excel 里看着被切只是列宽，双击列边界或开「自动换行」即可。）
+
+
+### 撤销/重做要成对出现，且两个按钮的状态都要同步
+
+只有「撤销」按钮、重做只能靠 Ctrl+Shift+Z，用户会问"为什么不能前进"。成对出现的规则：
+
+- 顶栏固定为 `↶ 撤销`（带历史 ▾）和 `↷ 前进`，中间不要隔别的按钮；
+- **两个按钮各自置灰**：`btnUndo.disabled = !undoStack.length`、`btnRedo.disabled = !redoStack.length`，且都要在 `render()` 里刷新（因为很多动作不走显式快照）；
+- `snapshot()` 里清空 `redoStack`——一旦有新编辑，"前进"历史就作废，按钮应立刻变灰；
+- 多一个按钮意味着顶栏要多出 ~70px：把响应式断点从 `max-width:1260` 提前到 `~1500`（缩 padding/字号/输入框宽度），否则 1440 屏上最后一个「打印」会被挤出可视区。
