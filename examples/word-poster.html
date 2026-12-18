@@ -2065,7 +2065,7 @@ $("#btnLaySave").onclick = ()=>{
 };
 $("#btnLayReset").onclick = ()=>{
   snapshot("版面恢复默认");
-  viewCfg = { cols: 3, scale: 1, theme: "paper", hidden: [], paper: "A3L" };
+  viewCfg = { cols: 3, scale: 1, theme: "paper", hidden: [], paper: "A4L" };
   LS.set("wp:view", viewCfg);
   fillLayout();
   applyPaper();
@@ -2318,7 +2318,7 @@ function buildBook(items){
   applyPaper(); render();
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>单词海报合订本（${items.length} 个词）</title>
 ${css}
-<style id="bookPage">@page{size:A3 landscape;margin:6mm;}</style>
+<style id="bookPage">@page{size:A4 landscape;margin:6mm;}</style>
 <style>
   body{background:#e9edf3 !important;margin:0 !important;padding:0 !important;}
   .bookbar{position:sticky;top:0;z-index:9;display:flex;gap:12px;align-items:center;padding:8px 14px;background:#0f172a;color:#e2e8f0;
@@ -2327,7 +2327,7 @@ ${css}
   .bookbar select,.bookbar button{height:28px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;
     font-size:12px;padding:0 9px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;}
   #bookPages{padding:16px 0}
-  section.page{width:1580px;margin:16px auto;background:#fffdf7;box-shadow:0 8px 24px rgba(15,23,42,.18);position:relative;overflow:hidden}
+  section.page{width:1078px;height:748px;margin:16px auto;background:#fffdf7;box-shadow:0 8px 24px rgba(15,23,42,.18);position:relative;overflow:hidden}
   .pg-label{position:absolute;top:8px;right:12px;font:11px Consolas,monospace;color:#c7d2fe;z-index:2}
   @media print{
     body{background:#fff !important}
@@ -2339,7 +2339,7 @@ ${css}
 </style></head><body>
 <div class="bookbar">
   <b>合订本 · ${items.length} 个词</b>
-  <label>打印纸张 <select id="paper"><option value="A3L">A3 横向</option><option value="A4L">A4 横向</option><option value="A4P">A4 纵向</option></select></label>
+  <label>打印纸张 <select id="paper"><option value="A4L" selected>A4 横向</option><option value="A3L">A3 横向</option><option value="A4P">A4 纵向</option></select></label>
   <button onclick="window.print()">打印 / 另存 PDF</button>
   <span style="margin-left:auto;color:#94a3b8">${items.map(x => esc(x.w)).join(" · ")}</span>
 </div>
@@ -2349,16 +2349,18 @@ ${pages}
 <script>
 const PAPER={A3L:[1540,1070,'A3 landscape'],A4L:[1078,748,'A4 landscape'],A4P:[748,1078,'A4 portrait']};
 function fitAll(){
-  const p=PAPER[document.getElementById('paper').value]||PAPER.A3L;
+  const p=PAPER[document.getElementById('paper').value]||PAPER.A4L;
   document.getElementById('bookPage').textContent='@page{size:'+p[2]+';margin:6mm;}';
   document.querySelectorAll('section.page').forEach(function(sec){
+    sec.style.width=p[0]+'px';                    /* 每页统一成纸张大小（A4 横向 1078×748） */
+    sec.style.height=p[1]+'px';
     const s=sec.querySelector('.sheet'); if(!s) return;
+    s.style.width='1580px';                       /* 先按设计宽度(1580)排版，量出来的高度才对 */
     const h=s.offsetHeight||1;
     const k=Math.min(1,p[0]/1580,p[1]/h);
     s.style.transformOrigin='top left';
     s.style.transform='scale('+k+')';
-    sec.style.width=Math.round(1580*k)+'px';
-    sec.style.height=Math.round(h*k)+'px';
+    s.style.marginLeft=Math.max(0,Math.round((p[0]-1580*k)/2))+'px';
   });
 }
 function fitScreen(){
@@ -2731,6 +2733,7 @@ if(location.hash === "#selftest"){
     const csvText = buildCsv(one);
     ck("CSV 带 BOM 与表头", csvText.charCodeAt(0) === 0xFEFF && csvText.includes("单词") && csvText.includes('"vary"'));
     const bkHtml = buildBook(one);
+    ck("合订本默认 A4 横向", /@page\{size:A4 landscape;margin:6mm;\}/.test(bkHtml) && bkHtml.includes('value="A4L" selected'));
     ck("合订本生成（含分页与自适应脚本）", bkHtml.includes('class="page"') && bkHtml.includes("fitAll") && bkHtml.includes("vary"));
     ck("合订本生成后页面已复原", (model.word === "vary") && !!document.querySelector("#sheet .head h1"));
     const dictish = JSON.parse(JSON.stringify(model));
