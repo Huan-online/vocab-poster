@@ -2,7 +2,7 @@
 name: vocab-poster
 description: Build editable single-file visual webpages from JSON.
 version: 1.0.0
-author: "YOUR NAME (@your-github-id)"
+author: "Huan-online"
 license: MIT
 platforms: [linux, macos, windows]
 metadata:

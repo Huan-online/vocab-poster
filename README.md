@@ -85,7 +85,7 @@ python3 scripts/verify_webapp.py examples/word-poster.html
 
 ## 发布到 GitHub 前
 
-- [ ] 把 `SKILL.md` / `LICENSE` 里的 `YOUR NAME (@your-github-id)` 换成真实署名
+- [ ] 把 `SKILL.md` / `LICENSE` 里的作者名换成你自己的（当前为 `Huan-online`）
 - [ ] 把 `examples/word-poster.html` 里的 `const LOGO_NAME = "YourBrand"` 改成你的署名（它就是顶栏徽标 + 海报右下角署名；不想要可直接删掉 `#logoBrand` 与 `sigEl()`）
 - [ ] 用自己项目的截图替换 `assets/preview.png`（1 张就够，最好带真实内容）
 - [ ] 改仓库名/描述，删掉不需要的 `examples/`
