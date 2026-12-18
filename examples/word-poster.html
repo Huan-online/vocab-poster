@@ -508,7 +508,7 @@
     </div>
     <label>要打包哪些成果（可多选）</label>
     <div class="chips" id="batchOutChips">
-      <label><input type="checkbox" value="book" checked> 合订本（多词合一，可整本打印 A3/A4）</label>
+      <label><input type="checkbox" value="book" checked> 合订本（多词合一 · A4 横向 · 每词一页）</label>
       <label><input type="checkbox" value="overview" checked> 总览表（一页看全部词）</label>
       <label><input type="checkbox" value="practice" checked> 练习单（题目 + 答案页）</label>
       <label><input type="checkbox" value="csv" checked> 词表 CSV（Excel 可开）</label>
@@ -2380,7 +2380,7 @@ ${"<" + "/script>"}
 /* 索引页：把这次生成的所有成果列出来 */
 function batchIndex(items, out){
   const chips = [];
-  if(out.book) chips.push(`<li><a href="book.html">📘 合订本 book.html</a> — 所有词合在一份文件里，可整本打印（每词一页）</li>`);
+  if(out.book) chips.push(`<li><a href="book.html">📘 合订本 book.html</a> — 所有词合在一份文件里，A4 横向每词一页，可整本打印（也可切 A3）</li>`);
   if(out.overview) chips.push(`<li><a href="overview.html">📋 总览表 overview.html</a> — 一页看完 ${items.length} 个词（音标/释义/搭配/易错）</li>`);
   if(out.practice) chips.push(`<li><a href="practice.html">✏️ 练习单 practice.html</a> — 题目 + 答案页，可直接印发</li>`);
   if(out.csv) chips.push(`<li><a href="words.csv">📊 词表 words.csv</a> — Excel / WPS 直接打开</li>`);
