@@ -1,6 +1,6 @@
 ---
 name: vocab-poster
-description: Build editable single-file visual webpages from JSON.
+description: Use when building editable single-file visual webpages.
 version: 1.0.0
 author: "Huan-online"
 license: MIT
@@ -97,7 +97,7 @@ grep -c "/Type /Page" out.pdf
 
 ## Pitfalls
 
-症状 → 根因 → 修法，全部来自真实踩坑（细节与 diff 见 `references/pitfalls.md`）：
+症状 → 根因 → 修法，全部来自真实踩坑。下面是**最常复发的 10 条**，完整 16 条见 [`references/pitfalls.md`](references/pitfalls.md)：
 
 1. **中心节点跑到画布外**：用了不存在的 `layout.CX`，`left:undefinedpx` 让元素退回静态流位置。→ 布局常量集中放一个 `GEO` 对象；把几何断言写进自检（2px 容差），截图看不出的一律靠断言。
 2. **卡片莫名很高**：`contenteditable` 的空 div 在 Chromium 里仍有一个行盒，`:empty` 也不为 0。→ `.ex:empty{display:none}` + 缺内容时给「＋ 例句」按钮。
